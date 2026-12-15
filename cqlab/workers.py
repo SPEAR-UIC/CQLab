@@ -62,10 +62,13 @@ class Pool:
             return function(argument)
         worker = getattr(self._mine, "worker", None)
         if worker is None or worker.poll() is not None:
-            # It finds modules where this process does: also those beside the user's script.
-            env = dict(os.environ, CQLAB_USUAL_PATH=os.environ.get("PYTHONPATH", ""), PYTHONPATH=os.pathsep.join(dict.fromkeys(
-                [str(Path(__file__).resolve().parents[1]), *(p for p in [*os.environ.get("PYTHONPATH", "").split(os.pathsep), *sys.path] if p and os.path.isdir(p))])))
-            worker = subprocess.Popen([sys.executable, "-c", "import sys; sys.path.append(sys.path.pop(0)); from cqlab.workers import _serve; _serve()"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env)
+            # It finds modules where this process does, in the same order: also those beside the user's script. Not
+            # before Python's own: a site-packages can hold an old module of the same name, such as pathlib for Python 2.
+            path = [p for p in sys.path if p == "" or os.path.exists(p)]
+            path += [p for p in [str(Path(__file__).resolve().parents[1])] if p not in path]
+            env = dict(os.environ, CQLAB_PATH=os.pathsep.join(path))
+            worker = subprocess.Popen([sys.executable, "-c", "import os, sys; sys.path[:] = os.environ.pop('CQLAB_PATH').split(os.pathsep); from cqlab.workers import _serve; _serve()"],
+                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env)
             self._mine.worker = worker
             with self._lock:
                 self._all.append(worker)
@@ -105,10 +108,6 @@ class Pool:
 def _serve() -> None:
     import importlib
     signal.signal(signal.SIGINT, signal.SIG_IGN)     # Ctrl-C is for whoever started us
-    usual = os.environ.pop("CQLAB_USUAL_PATH", "")   # what a program started from here is to find: perhaps it has another Python
-    os.environ.pop("PYTHONPATH", None)
-    if usual:
-        os.environ["PYTHONPATH"] = usual
     inbox, outbox = sys.stdin.buffer, sys.stdout.buffer
     sys.stdout = sys.stderr                          # a stray print must not land among the replies
     sys.stdin = open(os.devnull, encoding="utf-8")   # nor may anybody read what is meant for us

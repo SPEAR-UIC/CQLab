@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Callable
 
 
-VERSION = "0.22.2"                                      # in step with CQLab
+VERSION = "0.22.3"                                      # in step with CQLab
 
 
 class AgentError(RuntimeError):

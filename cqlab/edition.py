@@ -12,7 +12,7 @@ COMMANDS = ('scenarios', 'schedulers', 'compare', 'holds', 'upgrade', 'record', 
 FUNCTIONS = ('compare', 'record', 'upgrade', 'holds', 'why', 'scenarios', 'schedulers', 'metrics', 'load', 'dashboard')
 AGENTS = False
 CLOSED = ('/mcp', '/api/agent', '/api/tune', '/api/play', '/api/mine', '/api/realism')
-RELEASE = '0.1.0'
+RELEASE = '0.1.1'
 
 
 def has(kind: str, name: str) -> bool:
