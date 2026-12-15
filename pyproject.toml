@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spear_cqlib"
+version = "0.1.0"
+description = "Experiments with job schedulers on a simulated supercomputer: who is better, how sure that is, and what it looked like"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+keywords = ["hpc", "scheduling", "simulation", "batch scheduler", "supercomputer"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Distributed Computing",
+]
+
+[project.optional-dependencies]
+gym = ["gymnasium", "numpy"]
+
+[project.scripts]
+cqlab = "cqlab.cli:main"
+
+[tool.setuptools]
+packages = ["cqlib", "cqlab", "cqlab.web", "cqbridge"]
+
+[tool.setuptools.package-data]
+cqlab = ["web/static/*", "simulator/**/*"]

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CQLab</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+    <a class="brand" href="#lab"><img src="icon.svg" alt="" width="26" height="26"><span>CQLab</span></a>
+    <nav aria-label="Pages">
+        <a href="#lab">Experiment</a>
+        <a href="#results">Results</a>
+        <span class="side">
+            <a href="#tune">Tune</a>
+            <a href="#design">Design</a>
+            <a href="#play">Play</a>
+            <a href="#agent">Agent</a>
+        </span>
+    </nav>
+    <button id="theme" type="button" class="quiet" title="Light or dark">Theme</button>
+</header>
+
+<main>
+<div id="fatal" class="notice bad" hidden></div>
+
+<section id="page-lab" class="page" hidden>
+    <form id="setup" class="panel setup" autocomplete="off">
+        <div id="s-line" class="s-line" hidden><p id="s-said"></p><button type="button" id="s-open">Change the experiment</button></div>
+        <div id="s-cols" class="s-cols">
+            <div>
+                <fieldset>
+                    <legend>Machine</legend>
+                    <div id="s-machines" class="chips" role="radiogroup" aria-label="Machine"></div>
+                    <div id="s-layout" class="layouts" role="radiogroup" aria-label="Network layout" hidden></div>
+                    <p id="machine-say" class="small"></p>
+                </fieldset>
+                <fieldset>
+                    <legend>Scenarios <span id="picked-count" class="count"></span></legend>
+                    <div id="s-mode" class="switch mode" role="radiogroup" aria-label="Several scenarios">
+                        <label title="Each scenario has matches of its own"><input type="radio" name="s-mode" value="apart" checked> Independent</label>
+                        <label title="All of them happen at once, in the same matches"><input type="radio" name="s-mode" value="together"> Combine</label>
+                    </div>
+                    <div id="s-scenarios" class="chips"></div>
+                    <div id="s-mix" class="mix" hidden></div>
+                    <p id="s-about" class="small"></p>
+                </fieldset>
+                <fieldset>
+                    <legend>Stronger or weaker</legend>
+                    <div id="s-strength"></div>
+                </fieldset>
+                <details id="s-advanced">
+                    <summary>Advanced: the scenario's own numbers <span id="a-count" class="count">optional</span></summary>
+                    <p class="small">What the scenario is made of. Set any of them outright; the percentages above still apply on top.</p>
+                    <div id="a-which" class="chips" role="radiogroup" aria-label="Scenario"></div>
+                    <div id="a-numbers"></div>
+                    <p class="small" id="a-reset-line" hidden><button type="button" class="link" id="a-reset">Back to the scenario's own</button></p>
+                </details>
+            </div>
+            <div>
+                <fieldset>
+                    <legend>Schedulers</legend>
+                    <ol id="who" class="who"></ol>
+                    <div class="row">
+                        <select id="add-rule" aria-label="Scheduler"></select>
+                        <select id="add-place" aria-label="Placement"></select>
+                        <button type="button" id="add-rule-go">Add</button>
+                    </div>
+                    <div class="row">
+                        <input id="add-formula" type="text" placeholder="or a formula: walltime * procs" aria-label="Formula" spellcheck="false">
+                        <button type="button" id="add-formula-go">Add</button>
+                    </div>
+                    <div class="row fields limits">
+                        <label>One user runs at most <span><input id="limit-jobs" type="number" min="1" max="100000" placeholder="any"> jobs</span></label>
+                        <label>on at most <span><input id="limit-nodes" type="number" min="0.1" max="100" step="any" placeholder="100"> % of nodes</span></label>
+                    </div>
+                    <p id="formula-note" class="small">Lowest value goes first. <button type="button" class="link" id="show-names">Names you can use</button> An <a href="#agent">agent</a> goes in here too, such as <code>example/switch &lt;every=30min&gt;</code>.</p>
+                    <dl id="names" class="names" hidden></dl>
+                </fieldset>
+                <details id="s-upgrades">
+                    <summary>Upgrade the machine <span id="g-count" class="count">optional</span></summary>
+                    <p class="small">The same jobs on a changed machine, under the reference. Each change is also measured in nodes: “as much as a machine 20% larger”.</p>
+                    <div id="g-parts"></div>
+                    <p id="g-note" class="notice old" hidden>One of these sites has a power cap. More nodes draw power even when idle and leave less for jobs: raise the cap with them, or see what happens.</p>
+                    <label class="tick"><input id="g-together" type="checkbox" checked> Also all of them together</label>
+                </details>
+                <fieldset>
+                    <legend>The same job, another run</legend>
+                    <p class="small">How much jobs of the same program differ from one to the next, on top of what they do anyway.</p>
+                    <div id="s-vary"></div>
+                </fieldset>
+            </div>
+            <div>
+                <fieldset>
+                    <legend>Length of a match</legend>
+                    <div class="field"><span class="with">Warm-up <span class="switch tiny" role="radiogroup" aria-label="Warm-up in"><label><input type="radio" name="w-unit" value="%" checked> % of nodes</label><label><input type="radio" name="w-unit" value="jobs"> jobs</label></span></span>
+                        <span class="pair"><input id="warmup" type="range" min="0" max="400" step="5" aria-label="Warm-up"><span><input id="warmup-n" type="number" min="0" step="any" aria-label="Warm-up"> <span id="warmup-unit">%</span></span></span></div>
+                    <p id="warmup-say" class="small"></p>
+                    <label class="field">Jobs that count, after it <input id="jobs" type="number" min="20" max="200000" step="1"></label>
+                    <p id="jobs-say" class="small"></p>
+                </fieldset>
+                <fieldset>
+                    <legend>Evidence</legend>
+                    <label class="field">Trials <input id="trials" type="number" min="1" max="200" value="12"></label>
+                    <p class="small">Each is another draw of the jobs. All schedulers play the same ones.</p>
+                    <div class="field"><span class="with">Seed <span class="switch tiny" role="radiogroup" aria-label="Seed"><label><input type="radio" name="s-seed" value="random" checked> Random</label><label><input type="radio" name="s-seed" value="fixed"> Fixed</label></span></span>
+                        <input id="seed" type="number" min="1" max="999999" value="1" aria-label="Seed value" hidden></div>
+                    <p id="seed-say" class="small"></p>
+                </fieldset>
+                <details>
+                    <summary>Rules of the match</summary>
+                    <div class="field"><label for="react-n">Jobs sent when their user's last one has ended</label>
+                        <span class="pair"><input id="react" type="range" min="0" max="100" step="5" aria-label="Jobs sent when their user's last one has ended"><span><input id="react-n" type="number" min="0" max="100" step="any"> %</span></span></div>
+                    <p id="react-say" class="small"></p>
+                    <label class="field">Backfilling mode <select id="backfill"><option value="easy">EASY: may not delay the first job in line</option><option value="conservative">Conservative: may delay nobody in line</option><option value="none">None: nobody goes ahead</option></select></label>
+                    <label class="field">Schedulers know a job's power and traffic <select id="predictions"><option value="exact">exactly</option><option value="0.25">within about 25%</option><option value="0.5">within about 50%</option><option value="1">within about 100%</option><option value="hidden">not at all</option></select></label>
+                    <label class="field">Behind the last job that counts <select id="go-on"><option value="yes">jobs keep coming</option><option value="no">nothing more comes</option></select></label>
+                    <p id="go-on-say" class="small"></p>
+                    <label class="field">Jobs killed only because they were slowed <select id="resend"><option value="yes">are sent again, with twice the time</option><option value="no">count as ended</option></select></label>
+                    <p id="resend-say" class="small"></p>
+                    <label class="field">Jobs to settle in, before any count <input id="settle" type="number" min="0" max="100000" step="100" value="0"></label>
+                    <p id="settle-say" class="small"></p>
+                    <div id="before-line" hidden><label class="tick"><input id="as-before" type="checkbox"> <span id="before-what"></span></label><p class="small">Repeats the result you opened to the last digit: <span id="before-how"></span>. Untick it to play as CQLab does now, which is more exact.</p></div>
+                </details>
+            </div>
+        </div>
+        <div id="s-facts" class="s-facts"></div>
+        <div id="s-go" class="s-go"><button id="run" class="main" type="submit">Run the experiment</button><p id="cost" class="small"></p></div>
+        <p id="run-error" class="notice bad" hidden></p>
+    </form>
+    <div id="progress" class="panel" hidden></div>
+    <div id="outcome" class="panel outcome" hidden></div>
+    <!-- tabs -->
+    <div id="tabs" class="tabs" role="tablist" aria-label="Views">
+        <button type="button" role="tab" data-tab="watch">Watch a match</button>
+        <button type="button" role="tab" data-tab="time">Over time</button>
+        <button type="button" role="tab" data-tab="jobs">Job by job</button>
+        <button type="button" role="tab" data-tab="why" hidden>Why</button>
+        <button type="button" role="tab" data-tab="hold" hidden>Does it hold?</button>
+        <button type="button" role="tab" data-tab="cost" hidden>What it costs</button>
+        <button type="button" role="tab" data-tab="worth" hidden>Upgrades</button>
+    </div>
+    <!-- /tabs -->
+    <div id="m-bar" class="panel m-bar" data-pane="watch time jobs">
+        <label>Scenario <select id="m-scenario"></select></label>
+        <label class="narrow">Trial <input id="m-trial" type="number" min="1" value="1"></label>
+        <div id="m-who" class="chips" role="group" aria-label="Schedulers to watch, up to four"></div>
+        <label class="link">Open a saved recording<input id="w-open" type="file" accept=".json,application/json" hidden></label>
+        <p id="m-say" class="small" role="status"></p>
+        <p id="w-error" class="notice bad" hidden></p>
+    </div>
+    <!-- stage -->
+    <div id="stage" data-pane="watch time jobs" hidden>
+        <div class="panel transport" data-pane="watch time">
+            <button id="w-play" class="main" type="button">Play</button>
+            <div class="clock"><b id="w-clock"></b><span id="w-what" class="small"></span></div>
+            <div id="w-strip" class="layered strip" role="slider" tabindex="0" aria-label="Time" aria-valuemin="0" aria-valuemax="100"><canvas id="w-strip-back"></canvas><canvas class="over"></canvas></div>
+            <label class="small">Per second <select id="w-speed"></select></label>
+        </div>
+        <div id="w-moments" class="moments" data-pane="watch"></div>
+        <div class="coloring" data-pane="watch time"><label>Colour by <select id="w-color"></select></label><label data-pane="watch"><span>Nodes as</span> <select id="w-plan"><option value="floor">they stand in the room</option><option value="groups">network groups</option></select></label><label data-pane="time">Show <select id="w-span"><option value="all">the whole match</option><option value="172800">2 days</option><option value="43200">12 hours</option><option value="10800">3 hours</option></select></label><div id="w-legend" class="key"></div></div>
+        <div data-pane="watch"><div id="lanes"></div><p id="w-plan-say" class="small" hidden></p></div>
+        <div id="inspect" class="panel" data-pane="watch time jobs"></div>
+        <div class="panel" data-pane="time">
+            <div id="w-schedules"></div>
+            <div id="w-graphs" class="charts"></div>
+        </div>
+        <div class="panel" data-pane="jobs"><div id="w-analysis"></div></div>
+        <div class="tools first w-save"><span class="small">Take this match away:</span><button type="button" id="w-save-jobs">Jobs (CSV)</button><button type="button" id="w-save-all">Recording (JSON)</button><a id="w-page" class="button" download>Web page</a></div>
+    </div>
+    <!-- /stage -->
+    <div id="p-why" class="panel outcome" data-pane="why"></div>
+    <div id="p-hold" class="panel outcome" data-pane="hold"></div>
+    <div id="p-cost" class="panel outcome" data-pane="cost"></div>
+    <div id="p-worth" class="panel outcome" data-pane="worth"></div>
+</section>
+
+<section id="page-tune" class="page split" hidden>
+    <form id="u-form" class="panel" autocomplete="off">
+        <fieldset>
+            <legend>The rule</legend>
+            <label class="field">Start from <select id="u-start"></select></label>
+            <label class="field">Formula: the lowest value goes first <textarea id="u-text" rows="3" maxlength="500" spellcheck="false"></textarea></label>
+            <p id="u-error" class="notice bad" hidden></p>
+            <div id="u-knobs"></div>
+            <div class="row fields limits">
+                <label>Jobs are placed by <select id="u-place"></select></label>
+                <label>One user runs on at most <span><input id="u-limit" type="number" min="0.1" max="100" step="any" placeholder="100"> % of nodes</span></label>
+            </div>
+        </fieldset>
+        <details id="u-practice">
+            <summary>Practice: <span id="u-what"></span></summary>
+            <div id="u-picks" class="picks"></div>
+            <label class="field">Trials <input id="u-seeds" type="number" min="4" max="50" value="24"></label>
+            <p class="small">Every setting plays the same matches. With few trials, the best of many settings is mostly the luckiest.</p>
+        </details>
+    </form>
+    <div id="u-out" class="panel outcome">
+        <h2>Change the numbers, see what they do</h2>
+        <p class="small" id="u-state" role="status"></p>
+        <div id="u-now"></div>
+        <div id="u-map"></div>
+        <div id="u-sweep"></div>
+        <div id="u-test"></div>
+    </div>
+</section>
+
+<section id="page-play" class="page" hidden>
+    <div class="panel play-setup">
+        <label>Scenario <select id="play-scenario"></select></label>
+        <label>Seed <input id="play-seed" type="number" min="1" value="1"></label>
+        <label>Jobs <input id="play-jobs" type="number" min="20" max="1000" value="80"></label>
+        <button id="play-start" class="main" type="button">Start a game</button>
+        <p class="small">You are the scheduler: pick the job that goes next. If it fits it starts; if not, nodes are held for it and others may slip in ahead. Then see how the rules did on the same jobs.</p>
+    </div>
+    <div id="game"></div>
+</section>
+
+<section id="page-agent" class="page split" hidden>
+    <form id="ag-form" class="panel" autocomplete="off">
+        <fieldset id="ag-who">
+            <legend>The agent</legend>
+            <div class="picks">
+                <label><input type="radio" name="ag-kind" value="example" checked><b>An example</b><span>To see how it goes</span></label>
+                <label><input type="radio" name="ag-kind" value="joined"><b>One that connects here</b><span>From a terminal, in any language</span></label>
+                <label><input type="radio" name="ag-kind" value="address"><b>One at an address</b><span>A server of yours on this computer</span></label>
+                <label><input type="radio" name="ag-kind" value="you"><b>You</b><span>You are asked on this page</span></label>
+            </div>
+            <div id="ag-about"></div>
+        </fieldset>
+        <fieldset>
+            <legend>When it is asked</legend>
+            <label class="tick"><input id="ag-fixed" type="checkbox" checked> At fixed times</label>
+            <div class="row asks"><span>every</span><input id="ag-every" type="number" min="1" step="any" value="30" aria-label="Every"><select id="ag-every-unit" aria-label="Unit"><option value="min" selected>minutes</option><option value="h">hours</option><option value="s">seconds</option></select></div>
+            <label class="tick"><input id="ag-happens" type="checkbox" checked> When something happens</label>
+            <div id="ag-events" class="chips"></div>
+            <p class="small">or when a condition on the machine turns true:</p>
+            <ul id="ag-whens" class="who"></ul>
+            <div class="row"><input id="ag-when" type="text" list="ag-ideas" placeholder="free > 0.1 * total and queue > 0" aria-label="Condition" spellcheck="false"><datalist id="ag-ideas"></datalist><button type="button" id="ag-when-go">Add</button></div>
+            <div class="row asks"><span>but never sooner than</span><input id="ag-gap" type="number" min="0" step="any" value="10" aria-label="Not sooner than"><select id="ag-gap-unit" aria-label="Unit"><option value="min" selected>minutes</option><option value="h">hours</option><option value="s">seconds</option></select></div>
+            <p class="small">after the last question. What happens meanwhile is told then. In between, what it selected last holds.</p>
+        </fieldset>
+        <details>
+            <summary>More</summary>
+            <label class="field">Its answer holds <select id="ag-thinks"><option value="">at once: the clock stands still while it thinks</option><option value="real">after as long as it took, at the machine's clock</option><option value="fixed">after a fixed time</option></select></label>
+            <label class="field" hidden>So many seconds later <input id="ag-thinks-n" type="number" min="0" step="any" value="30"></label>
+            <label class="field">It may choose from these rules <input id="ag-rules" type="text" placeholder="all of them, and formulas" spellcheck="false"></label>
+            <p class="small">Names with commas between them, such as fcfs, sjf, least_area.</p>
+            <label class="field">Waiting and running jobs it is told of, at most <input id="ag-show" type="number" min="0" max="100000" value="50"></label>
+        </details>
+        <fieldset>
+            <legend>The match</legend>
+            <label class="field">Scenario <select id="ag-scenario"></select></label>
+            <div class="row fields"><label>Draw <input id="ag-seed" type="number" min="1" value="1"></label><label>Jobs that count <input id="ag-jobs" type="number" min="20" max="40000" value="500"></label></div>
+            <p class="small">Beside it, on the same jobs, up to three rules:</p>
+            <div id="ag-beside" class="chips"></div>
+        </fieldset>
+        <button id="ag-go" class="main" type="submit">Start the match</button>
+        <p id="ag-error" class="notice bad" hidden></p>
+    </form>
+    <div>
+        <div id="ag-other" class="panel" hidden></div>
+        <div id="ag-empty" class="panel outcome"><h2>An agent runs the machine</h2>
+            <p>CQLab tells your agent how the machine stands. The agent answers with a selection: which rule orders the waiting jobs from now on, or which jobs go first. CQLab goes on with that until it asks again, at fixed times, when something happens, or both.</p>
+            <p class="small">Start with the example on the left, then look at any question to see exactly what was sent and what came back.</p></div>
+        <div id="ag-match" hidden>
+            <div class="panel">
+                <div class="tools first"><h2 id="ag-title"></h2><button type="button" id="ag-stop">Stop</button></div>
+                <p id="ag-said" role="status"></p>
+                <p id="ag-fail" class="notice bad" hidden></p>
+                <h3>The rule in force</h3>
+                <div id="ag-strip"></div>
+            </div>
+            <div id="ag-question" class="panel" hidden></div>
+            <div id="ag-after" class="panel" hidden></div>
+            <div class="panel" hidden><p id="ag-now" class="small"></p><canvas id="ag-grid" aria-label="Which job holds each node"></canvas></div>
+            <div id="ag-look" class="panel" hidden></div>
+            <div class="panel"><h2>What was said</h2><div class="scroll talk"><table><thead><tr><th>Time</th><th>Asked because</th><th>Waiting</th><th>Nodes free</th><th>Selected</th></tr></thead><tbody id="ag-calls"></tbody></table></div><p id="ag-more" class="small"></p></div>
+        </div>
+    </div>
+</section>
+
+<section id="page-design" class="page split" hidden>
+    <div class="panel">
+        <div class="switch" role="radiogroup" aria-label="What to start from">
+            <label><input type="radio" name="d-kind" value="design" checked> Change a scenario</label>
+            <label><input type="radio" name="d-kind" value="trace"> Use a real trace</label>
+        </div>
+        <form id="d-form" autocomplete="off">
+            <label class="field">Name <input id="d-name" type="text" maxlength="40" placeholder="busy_network" pattern="[A-Za-z0-9][A-Za-z0-9_\-]*" title="Letters, digits, _ and -" required></label>
+            <div class="row fields"><label>Machine <select id="d-machine"></select></label><label id="d-layout-box" hidden>Network <select id="d-layout"></select></label><label class="nodes">Nodes <input id="d-nodes" type="number" min="8" max="50000"></label></div>
+            <label class="field">Start from <select id="d-base"></select></label>
+            <p class="small"><span id="d-base-about"></span> <button type="button" class="link" id="d-real">How real is it?</button></p>
+            <div id="d-knobs"></div>
+            <button id="d-go" class="main" type="submit">Make it</button>
+            <p id="d-error" class="notice bad" hidden></p>
+        </form>
+        <form id="t-form" autocomplete="off" hidden>
+            <label class="field">Trace, in SWF <input id="t-file" type="file" accept=".swf,.txt,.gz"></label>
+            <p class="small">The format of the <a href="https://www.cs.huji.ac.il/labs/parallel/workload/" target="_blank" rel="noopener">Parallel Workloads Archive</a>, also as .gz. It stays on this computer.</p>
+            <label class="field">Name <input id="t-name" type="text" maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9_\-]*" title="Letters, digits, _ and -" required></label>
+            <div class="row fields"><label>Kind of machine <select id="t-machine"></select></label><label id="t-layout-box" hidden>Network <select id="t-layout"></select></label><label class="nodes">Nodes <input id="t-nodes" type="number" min="8" max="50000" placeholder="as traced"></label></div>
+            <div class="row fields"><label>Trace processors per node <input id="t-ppn" type="number" min="1" max="100000" value="1"></label><label>Arrivals, × as fast <input id="t-faster" type="number" min="0.05" max="20" step="any" value="1"></label></div>
+            <label class="tick"><input id="t-invent" type="checkbox" checked> Invent what the trace does not say</label>
+            <p class="small">Traces rarely tell a job's power, network, file and memory use. With this on, those get typical values, the same for all runs of one user's program. They are labelled as invented. With it off they count as none.</p>
+            <button id="t-go" class="main" type="submit">Bring it in</button>
+            <p id="t-error" class="notice bad" hidden></p>
+        </form>
+    </div>
+    <div class="panel outcome"><div id="d-realism"></div><h2>Your scenarios</h2><div id="d-list"></div></div>
+</section>
+
+<section id="page-results" class="page" hidden>
+    <div class="panel"><div class="tools first"><h2>Past experiments</h2><label class="button">Open a result file<input id="r-open" type="file" accept=".json,application/json" hidden></label></div>
+        <p class="small">Also one that <code>./lab compare … --save result.json</code> made, on this computer or another.</p><p id="r-error" class="notice bad" hidden></p><div id="result-list"></div></div>
+</section>
+</main>
+<div id="tip" role="status" hidden></div>
+<script src="util.js"></script>
+<script src="replay.js"></script>
+<script src="draw.js"></script>
+<script src="watch.js"></script>
+<script src="analysis.js"></script>
+<script src="design.js"></script>
+<script src="why.js"></script>
+<script src="tune.js"></script>
+<script src="upgrade.js"></script>
+<script src="setup.js"></script>
+<script src="change.js"></script>
+<script src="hold.js"></script>
+<script src="agent.js"></script>
+<script src="outcome.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
