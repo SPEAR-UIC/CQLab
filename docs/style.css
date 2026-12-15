@@ -1,0 +1,66 @@
+/* CQLab website. Plain CSS, light and dark, narrow and wide. */
+:root {
+  --accent: #5b3fd6; --accent-soft: #efebfd; --ink: #1d1d24; --soft: #5f5f6b; --line: #e3e3ea;
+  --bg: #ffffff; --panel: #f6f6f9; --code: #f3f2f8; --warn: #b4530d;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --accent: #a493ff; --accent-soft: #26214a; --ink: #e9e9ef; --soft: #a3a3b2; --line: #2f2f3a;
+          --bg: #141419; --panel: #1b1b22; --code: #1f1e28; --warn: #f0a35e; }
+  img.shot { filter: brightness(.92); }
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 4.5rem; }
+body { margin: 0; font: 16px/1.6 var(--sans); color: var(--ink); background: var(--bg); }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+header.top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+header.top .wrap { display: flex; align-items: center; gap: 1.5rem; height: 3.6rem; }
+.brand { display: flex; align-items: center; gap: .55rem; font-weight: 700; color: var(--ink); text-decoration: none; font-size: 1.1rem; }
+.brand img { width: 26px; height: 26px; }
+.brand small { font-weight: 500; color: var(--soft); font-size: .8rem; }
+nav { display: flex; gap: 1.2rem; margin-left: auto; flex-wrap: wrap; }
+nav a { color: var(--soft); text-decoration: none; font-size: .95rem; }
+nav a:hover, nav a[aria-current="page"] { color: var(--accent); }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 1.4rem; }
+main { padding: 2.4rem 0 3rem; }
+h1 { font-size: 2.3rem; line-height: 1.15; margin: 0 0 .6rem; letter-spacing: -.01em; }
+h2 { font-size: 1.45rem; margin: 2.6rem 0 .7rem; padding-top: .4rem; border-top: 1px solid var(--line); }
+h3 { font-size: 1.08rem; margin: 1.7rem 0 .4rem; }
+.lead { font-size: 1.18rem; color: var(--soft); max-width: 46rem; margin: 0 0 1.4rem; }
+p, li { max-width: 48rem; }
+code { font: .88em/1.5 var(--mono); background: var(--code); padding: .1em .35em; border-radius: 4px; }
+pre { font: .86rem/1.55 var(--mono); background: var(--code); padding: .9rem 1.1rem; border-radius: 8px; overflow-x: auto;
+  border: 1px solid var(--line); max-width: 52rem; }
+pre code { background: none; padding: 0; font-size: inherit; }
+.cmt { color: var(--soft); }
+.buttons { display: flex; gap: .7rem; flex-wrap: wrap; margin: 1.2rem 0 1.6rem; }
+.button { display: inline-block; padding: .55rem 1rem; border-radius: 8px; border: 1px solid var(--accent); text-decoration: none;
+  font-weight: 600; font-size: .95rem; }
+.button.main { background: var(--accent); color: #fff; }
+@media (prefers-color-scheme: dark) { .button.main { color: #141419; } }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; margin: 1rem 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem; }
+.card h3 { margin: 0 0 .35rem; font-size: 1rem; }
+.card p { margin: 0; color: var(--soft); font-size: .93rem; }
+figure { margin: 1.4rem 0; }
+img.shot { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+figcaption { color: var(--soft); font-size: .88rem; margin-top: .45rem; max-width: 52rem; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+@media (max-width: 760px) { .two { grid-template-columns: 1fr; } h1 { font-size: 1.8rem; } nav { gap: .8rem; } }
+table { border-collapse: collapse; width: 100%; max-width: 52rem; font-size: .93rem; margin: .8rem 0; }
+th, td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--soft); font-size: .85rem; text-transform: uppercase; letter-spacing: .03em; }
+.note { background: var(--accent-soft); border-left: 3px solid var(--accent); padding: .7rem 1rem; border-radius: 0 8px 8px 0;
+  max-width: 50rem; margin: 1rem 0; }
+.toc { columns: 2 16rem; padding-left: 1.1rem; }
+details { border-bottom: 1px solid var(--line); padding: .7rem 0; max-width: 52rem; }
+details summary { cursor: pointer; font-weight: 600; }
+details[open] summary { color: var(--accent); }
+details > *:not(summary) { margin-top: .5rem; }
+.fn { margin: 1.8rem 0; }
+.fn > h3 code { font-size: 1.02rem; background: none; padding: 0; color: var(--accent); }
+.sig { font: .86rem/1.5 var(--mono); color: var(--soft); margin: .1rem 0 .5rem; }
+footer { border-top: 1px solid var(--line); color: var(--soft); font-size: .85rem; padding: 1.4rem 0 2.4rem; }
+footer .wrap { display: flex; gap: 1.2rem; flex-wrap: wrap; justify-content: space-between; }

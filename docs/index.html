@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CQLab: experiments with job schedulers on a simulated supercomputer</title>
+<meta name="description" content="CQLab plays scheduling rules on the same simulated jobs, many times, and tells you who is better, how sure that is, and why. Python library spear_cqlib.">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><img src="img/icon.svg" alt="">CQLab <small>beta 0.1</small></a>
+  <nav>
+    <a href="index.html" aria-current="page">Home</a>
+    <a href="library.html">Library</a>
+    <a href="manual.html">Manual</a>
+    <a href="faq.html">FAQ</a>
+    <a href="https://github.com/SPEAR-UIC/CQLab">GitHub</a>
+  </nav>
+</div></header>
+
+<main><div class="wrap">
+<h1>Experiments with job schedulers on a simulated supercomputer</h1>
+<p class="lead">Choose a machine, what happens on it, and a few scheduling rules. CQLab plays every rule on the same
+jobs, many times over, and tells you who is better, how sure that is, and why, and lets you watch any of its matches
+as it was played: the machine room, the network, the queue, every job.</p>
+
+<div class="buttons">
+  <a class="button main" href="#install">Install</a>
+  <a class="button" href="library.html">Python library</a>
+  <a class="button" href="files/cqlab_beta_manual.pdf">Manual (PDF)</a>
+  <a class="button" href="faq.html">FAQ</a>
+</div>
+
+<figure>
+  <img class="shot" src="img/beta_lab_live.png" alt="CQLab's web page during a run: two schedulers side by side, the machine room with jobs coloured by application, and the network between the groups" loading="lazy">
+  <figcaption>A run on the 4,096-node machine, still filling up: two schedulers on the same jobs, side by side, while the
+  experiment plays its other matches in the background.</figcaption>
+</figure>
+
+<h2 id="install">Install and start</h2>
+<p>You need Python 3.9 or later and a C++ compiler, on macOS or Linux. The simulator comes as source code and is
+compiled the first time it runs, which takes up to a minute.</p>
+<pre><code>python3 -m venv .venv
+source .venv/bin/activate
+pip install spear_cqlib
+cqlab web                     <span class="cmt"># opens the page at http://127.0.0.1:8200</span></code></pre>
+<p>The package is called <code>spear_cqlib</code>; in Python you <code>import cqlib</code>. Do not
+<code>pip install cqlib</code>: that is an unrelated library. Results are kept in <code>~/.cqlab</code>.
+More in the <a href="faq.html">FAQ</a>.</p>
+
+<h2>What it does</h2>
+<div class="grid">
+  <div class="card"><h3>Compares fairly</h3><p>Every rule plays the same draws of jobs. Each result comes with a 95% interval, and is called clear only after correcting for how many comparisons were made.</p></div>
+  <div class="card"><h3>Says why</h3><p>Which kinds of job a gain came from, and whose jobs waited longer for it: by length, size, application or user.</p></div>
+  <div class="card"><h3>Asks if it holds</h3><p>Plays the experiment again with each of its assumptions halved and doubled, and says whether the conclusion survives.</p></div>
+  <div class="card"><h3>Shows the match</h3><p>Every match can be watched: jobs on cabinets and nodes, traffic on the network, the queue, and any single job's story.</p></div>
+  <div class="card"><h3>Prices a better machine</h3><p>More nodes, more bandwidth, a faster file system: what each is worth, as "as much as a machine X% larger".</p></div>
+  <div class="card"><h3>Runs where you work</h3><p>A web page, a command line, and a Python library whose results show themselves in a notebook.</p></div>
+</div>
+
+<h2>In Python</h2>
+<pre><code>import cqlib
+
+r = cqlib.compare(["fcfs", "sjf", "least_area"], "burst", trials=12)
+print(r)                      <span class="cmt"># who is better, with 95% intervals</span>
+r.plot()                      <span class="cmt"># a picture; in a notebook it shows itself</span>
+print(cqlib.why(r, "least_area"))   <span class="cmt"># where the gain came from</span>
+cqlib.holds(r)                <span class="cmt"># would it stand if our numbers were wrong?</span>
+r.dashboard()                 <span class="cmt"># the same result on the page</span></code></pre>
+<p>Every function is described in the <a href="library.html">library reference</a>.</p>
+
+<figure>
+  <img class="shot" src="img/beta_lib_compare.png" alt="A chart of five rules' change in bounded slowdown against first come, first served, with intervals" loading="lazy">
+  <figcaption><code>cqlib.compare([...], ["baseline", "burst", "network_heavy"], trials=24).plot()</code>: each rule's
+  change against the first, with its 95% interval; blue is clearly better, grey not clear.</figcaption>
+</figure>
+
+<h2>On the command line</h2>
+<pre><code>cqlab scenarios                                   <span class="cmt"># what can be played</span>
+cqlab schedulers                                  <span class="cmt"># rules by name, and how to write your own</span>
+cqlab compare fcfs sjf least_area --on burst --seeds 12
+cqlab compare fcfs "walltime * procs" --on large/network_heavy --metric wait_h
+cqlab record fcfs least_area --on burst --save match.html   <span class="cmt"># one match, to watch anywhere</span></code></pre>
+
+<h2>What is in this beta</h2>
+<table>
+  <tr><th>Machines</th><td><code>mini</code> (256 nodes), <code>medium</code> (1,024), <code>large</code> (4,096) and
+    <code>giant</code> (16,384). They are invented, not models of real machines, and come with five network layouts:
+    dragonfly, fat tree, fat tree 2:1, 3D torus and hypercube.</td></tr>
+  <tr><th>Rules</th><td><code>fcfs</code>, <code>sjf</code>, <code>least_area</code>, <code>fair_share</code> and
+    <code>random</code> by name. Any formula of what is known about a job and the machine is a rule too, such as
+    <code>"walltime * procs"</code>, and <code>@</code> chooses the nodes: <code>"sjf @ group_aware"</code>.</td></tr>
+  <tr><th>Scenarios</th><td>An ordinary fortnight and fourteen others: bursts of work, a crowded network, slow nodes,
+    a heat wave, a power cap, failures, and more.</td></tr>
+  <tr><th>Measures</th><td>Slowdown, waiting, time to result, the longest waits, how evenly users are treated, energy,
+    and the node-hours lost to crowded links, slow nodes and heat.</td></tr>
+</table>
+
+<div class="two">
+  <figure>
+    <img class="shot" src="img/compare_forest.png" alt="The result of an experiment: each rule's change from the reference with intervals and trials, and a table by scenario" loading="lazy">
+    <figcaption>The result: who did best, by how much, how sure, and scenario by scenario.</figcaption>
+  </figure>
+  <figure>
+    <img class="shot" src="img/compare_hold.png" alt="Does it hold: the same result under twenty changed assumptions" loading="lazy">
+    <figcaption>Does it hold? The same trials with each assumption halved and doubled.</figcaption>
+  </figure>
+</div>
+
+<div class="note"><strong>The jobs are synthetic.</strong> They are drawn from statistics of public workload
+traces and from what others measured on real machines in daily use; no job in them ever ran anywhere. The manual says
+where every number comes from.</div>
+</div></main>
+
+<footer><div class="wrap">
+  <span>CQLab beta, published as <a href="https://pypi.org/project/spear-cqlib/">spear_cqlib</a>. MIT licence. Made by the SPEAR group, University of Illinois Chicago.</span>
+  <span><a href="https://github.com/SPEAR-UIC/CQLab">Source and releases</a></span>
+</div></footer>
+</body>
+</html>

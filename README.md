@@ -1,5 +1,10 @@
 # spear_cqlib (beta)
 
+**Website:** [spear-uic.github.io/CQLab](https://spear-uic.github.io/CQLab/): what it does, the library reference,
+the [manual](https://spear-uic.github.io/CQLab/files/cqlab_beta_manual.pdf) and an FAQ.
+**Install:** `pip install spear_cqlib` ([PyPI](https://pypi.org/project/spear-cqlib/)). **Releases:** the tags of
+this repository, one for each version published on PyPI.
+
 Experiments with job schedulers on a simulated supercomputer. Choose a machine, what happens on it, and a few
 scheduling rules; CQLab plays them all on the same jobs, many times, says who is better and how sure that is, and
 lets you watch any match as it was played: the machine room, the network, the queue, every job.

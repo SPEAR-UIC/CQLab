@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CQLab FAQ</title>
+<meta name="description" content="Questions about installing and using CQLab and its Python library spear_cqlib.">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><img src="img/icon.svg" alt="">CQLab <small>beta 0.1</small></a>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="library.html">Library</a>
+    <a href="manual.html">Manual</a>
+    <a href="faq.html" aria-current="page">FAQ</a>
+    <a href="https://github.com/SPEAR-UIC/CQLab">GitHub</a>
+  </nav>
+</div></header>
+
+<main><div class="wrap">
+<h1>Frequently asked questions</h1>
+
+<h2>Installing</h2>
+
+<details><summary>What do I need?</summary>
+<p>Python 3.9 or later and a C++ compiler, on macOS or Linux. Nothing else is installed: the simulator comes as source
+code and is compiled the first time it runs, which takes up to a minute. On macOS install the compiler with
+<code>xcode-select --install</code>; on Debian or Ubuntu with <code>sudo apt install g++</code>.</p>
+</details>
+
+<details><summary>Why is the package called spear_cqlib and not cqlib?</summary>
+<p>On PyPI, the name <code>cqlib</code> belongs to an unrelated library for quantum computers. Install
+<code>spear_cqlib</code>; in Python you then write <code>import cqlib</code>. Do not install both in one environment.</p>
+</details>
+
+<details><summary>pip installed it, but the command cqlab is not found.</summary>
+<p>pip installs into the Python that runs it, and the command lands beside that Python. Activate the environment you
+installed into (<code>source .venv/bin/activate</code>), or run <code>python -m cqlab web</code> with that same
+Python.</p>
+</details>
+
+<details><summary>How do I use it in a Jupyter notebook?</summary>
+<p>Install it into the notebook's own Python: run <code>%pip install spear_cqlib</code> in a cell, or select as the
+notebook's kernel the environment you installed it into. Then <code>import cqlib</code>; every result shows its picture
+and its table by itself.</p>
+</details>
+
+<details><summary>A worker process stopped unexpectedly.</summary>
+<p>Update to 0.1.1 or later: <code>pip install -U spear_cqlib</code>. Version 0.1.0 could pick up an old module of the
+same name as one of Python's own (for example a <code>pathlib</code> for Python 2 left in an Anaconda installation).</p>
+</details>
+
+<h2>Using it</h2>
+
+<details><summary>How do I start the page?</summary>
+<p><code>cqlab web</code> in a terminal, or <code>cqlib.dashboard()</code> in Python. It opens
+<code>http://127.0.0.1:8200</code>; if that port is taken it uses the next free one and says so, and
+<code>--port</code> chooses one. The page is served to your own computer only. Stop it with Ctrl-C.</p>
+</details>
+
+<details><summary>Where are my results kept?</summary>
+<p>In <code>~/.cqlab</code>: generated jobs in <code>cache</code>, which can be deleted at any time, and your results in
+<code>results</code>. The variable <code>CQLAB_HOME</code> chooses another place, as in
+<code>CQLAB_HOME=./cqlab-home cqlab web</code>.</p>
+</details>
+
+<details><summary>How many trials should I play?</summary>
+<p>Twelve is a fair start, twenty for a firm answer; decide before you look. One or two trials cannot tell luck from
+skill. When a result is not yet clear, CQLab says how many fresh trials would likely settle it. Adding trials until
+something turns clear finds differences that are not there.</p>
+</details>
+
+<details><summary>What does "clear" mean?</summary>
+<p>That the 95% interval of the change leaves out zero after Holm's correction for the number of comparisons in the
+same table. With many schedulers and scenarios some differences look good by luck; the correction accounts for that.
+The intervals are slightly wider than Student's, because trials are skewed: measured over many experiments, they held
+the true change 96 to 98 times in 100.</p>
+</details>
+
+<details><summary>Will I get the same numbers again?</summary>
+<p>Yes. The same version, seed, number of trials, schedulers, scenarios and settings give exactly the same result, on
+any computer and with any number of processors. A saved result keeps all of them.</p>
+</details>
+
+<details><summary>What does "Does it hold?" check?</summary>
+<p>Much of a simulated machine and its jobs had to be assumed. The check plays the same trials again with each
+assumption half and twice as large, and once with all of them at random, and says whether the result still stands. It
+shows well whether a lead stays a lead; a lead that only shrinks is noticed less often.</p>
+</details>
+
+<details><summary>Can I use a scheduling rule that is not in the list?</summary>
+<p>Yes: write it as a formula, where the lowest value goes first. Largest jobs first is <code>"-procs"</code>; small
+and short jobs first, with waiting helping, is <code>"walltime * procs / (waited + 3600) ** 0.5"</code>. In Python, a
+function <code>score(job, machine)</code> works too. The beta knows five rules by name and says so if you ask for
+another.</p>
+</details>
+
+<details><summary>Can I watch what happened in one match?</summary>
+<p>Click any small dot of a result on the page, or use <code>cqlib.record(...)</code> / <code>cqlab record</code>.
+<code>--save match.html</code> writes a page that plays the match in any browser, without CQLab.</p>
+</details>
+
+<h2>About the data</h2>
+
+<details><summary>Are these real machines and real jobs?</summary>
+<p>No. The four machines are invented, and the jobs are synthetic: drawn from statistics of what users submitted on
+public traces, with power, traffic, memory and file use set to what others measured on real machines in daily use. No
+job in them ever ran anywhere. The manual labels every number as published, set to measurements, fitted, assumed, or
+set on purpose for a scenario.</p>
+</details>
+
+<details><summary>How far can I trust a result?</summary>
+<p>For comparing schedulers under stated conditions, and for isolating one effect at a time. Not for predicting how a
+particular real machine would behave: the simulator has been checked against independent implementations and queueing
+theory, but its run times under contention have not been compared with measurements of a production machine. Say
+"synthetic" when you report numbers, and give the version and the seed.</p>
+</details>
+
+<details><summary>Why are there no models of real machines in the beta?</summary>
+<p>This first public edition has the invented machines and the basic rules by name; any other rule can be written as a formula.</p>
+</details>
+
+<h2>About the project</h2>
+
+<details><summary>Where does CQLab come from?</summary>
+<p>Its simulator grew out of a C++ rewrite of CQSim, the job-scheduling simulator of the SPEAR group. If you use CQLab,
+please also cite the papers the CQSim repository lists.</p>
+</details>
+
+<details><summary>Under what licence is it?</summary>
+<p>MIT.</p>
+</details>
+
+<details><summary>Where do I report a problem?</summary>
+<p>Open an issue on <a href="https://github.com/SPEAR-UIC/CQLab/issues">GitHub</a>, with the version
+(<code>pip show spear_cqlib</code>), your Python and operating system, and the command or code that went wrong.</p>
+</details>
+</div></main>
+
+<footer><div class="wrap">
+  <span>CQLab beta, published as <a href="https://pypi.org/project/spear-cqlib/">spear_cqlib</a>. MIT licence. Made by the SPEAR group, University of Illinois Chicago.</span>
+  <span><a href="https://github.com/SPEAR-UIC/CQLab">Source and releases</a></span>
+</div></footer>
+</body>
+</html>
