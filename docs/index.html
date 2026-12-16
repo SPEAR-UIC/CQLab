@@ -10,12 +10,12 @@
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="index.html"><img src="img/icon.svg" alt="">CQLab <small>beta 0.1</small></a>
+  <a class="brand" href="./"><img src="img/icon.svg" alt="">CQLab <small>beta 0.1</small></a>
   <nav>
-    <a href="index.html" aria-current="page">Home</a>
-    <a href="library.html">Library</a>
-    <a href="manual.html">Manual</a>
-    <a href="faq.html">FAQ</a>
+    <a href="./" aria-current="page">Home</a>
+    <a href="library/">Library</a>
+    <a href="manual/">Manual</a>
+    <a href="faq/">FAQ</a>
     <a href="https://github.com/SPEAR-UIC/CQLab">GitHub</a>
   </nav>
 </div></header>
@@ -28,9 +28,9 @@ as it was played: the machine room, the network, the queue, every job.</p>
 
 <div class="buttons">
   <a class="button main" href="#install">Install</a>
-  <a class="button" href="library.html">Python library</a>
+  <a class="button" href="library/">Python library</a>
   <a class="button" href="files/cqlab_beta_manual.pdf">Manual (PDF)</a>
-  <a class="button" href="faq.html">FAQ</a>
+  <a class="button" href="faq/">FAQ</a>
 </div>
 
 <figure>
@@ -48,7 +48,7 @@ pip install spear_cqlib
 cqlab web                     <span class="cmt"># opens the page at http://127.0.0.1:8200</span></code></pre>
 <p>The package is called <code>spear_cqlib</code>; in Python you <code>import cqlib</code>. Do not
 <code>pip install cqlib</code>: that is an unrelated library. Results are kept in <code>~/.cqlab</code>.
-More in the <a href="faq.html">FAQ</a>.</p>
+More in the <a href="faq/">FAQ</a>.</p>
 
 <h2>What it does</h2>
 <div class="grid">
@@ -69,7 +69,7 @@ r.plot()                      <span class="cmt"># a picture; in a notebook it sh
 print(cqlib.why(r, "least_area"))   <span class="cmt"># where the gain came from</span>
 cqlib.holds(r)                <span class="cmt"># would it stand if our numbers were wrong?</span>
 r.dashboard()                 <span class="cmt"># the same result on the page</span></code></pre>
-<p>Every function is described in the <a href="library.html">library reference</a>.</p>
+<p>Every function is described in the <a href="library/">library reference</a>.</p>
 
 <figure>
   <img class="shot" src="img/beta_lib_compare.png" alt="A chart of five rules' change in bounded slowdown against first come, first served, with intervals" loading="lazy">
